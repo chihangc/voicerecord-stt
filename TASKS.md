@@ -87,3 +87,14 @@ fails with a clear message.
 ## T12 — Git
 - [x] `git init`, remote `origin` → `chihangc/voicerecord-stt`, branch `main`
 - [x] Commit the project, push with the PAT from `.secret/github.secret`
+
+## T13 — SOCKS5 / HTTP proxy for the Gemini calls
+- [x] `src/proxy.ts`: parse `socks5://`, `socks5h://`, `http://`, `https://` proxy URLs
+      (credentials supported, redacted in logs)
+- [x] undici `Socks5ProxyAgent` (SOCKS5, remote DNS) and `ProxyAgent` (HTTP CONNECT) dispatchers
+- [x] `GEMINI_PROXY` (fallback `HTTPS_PROXY`/`HTTP_PROXY`) and optional `ELEVENLABS_PROXY`
+- [x] Fail fast on a malformed proxy URL at config load
+- [x] `npm run probe` — one-word Gemini request to verify the tunnel
+- [x] Tests: proxy parsing, dispatcher selection, and an end-to-end request through a local
+      fake SOCKS5 server
+- [ ] Live verification against the user's cloud SOCKS5 server (waiting for host:port)

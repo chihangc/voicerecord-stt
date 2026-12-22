@@ -13,6 +13,7 @@
     "dev": "tsx src/index.ts daemon",
     "process": "tsx src/index.ts process",
     "check": "tsx src/index.ts check",
+    "probe": "tsx src/index.ts probe",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit"

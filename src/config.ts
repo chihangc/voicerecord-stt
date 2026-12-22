@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import type { LogLevel } from './logger.js';
 import { readSecretFile } from './secrets.js';
+import { parseProxyUrl } from './proxy.js';
 
 export type GeminiApiMode = 'ai-studio' | 'vertex';
 
@@ -26,6 +27,7 @@ export interface Config {
     tagAudioEvents: boolean;
     timeoutMs: number;
     maxRetries: number;
+    proxyUrl: string | null;
   };
   gemini: {
     apiKeyFile: string;
@@ -34,6 +36,8 @@ export interface Config {
     mode: GeminiApiMode;
     projectId: string;
     location: string;
+    baseUrl: string;
+    vertexBaseUrl: string;
     temperature: number;
     maxOutputTokens: number;
     timeoutMs: number;
@@ -102,7 +106,11 @@ export function loadConfig(root = process.cwd()): Config {
     throw new ConfigError(`GEMINI_API_MODE must be "ai-studio" or "vertex", got "${mode}"`);
   }
 
-  const proxy = env('HTTPS_PROXY') ?? env('HTTP_PROXY') ?? env('GEMINI_HTTP_PROXY');
+  const proxy = env('GEMINI_PROXY') ?? env('HTTPS_PROXY') ?? env('HTTP_PROXY');
+  const sttProxy = env('ELEVENLABS_PROXY');
+  // Fail fast on a malformed proxy URL instead of at the first API call.
+  if (proxy) parseProxyUrl(proxy);
+  if (sttProxy) parseProxyUrl(sttProxy);
 
   return {
     root,
@@ -126,6 +134,7 @@ export function loadConfig(root = process.cwd()): Config {
       tagAudioEvents: bool('STT_TAG_AUDIO_EVENTS', true),
       timeoutMs: num('STT_TIMEOUT_MS', 900_000),
       maxRetries: num('STT_MAX_RETRIES', 3),
+      proxyUrl: sttProxy ?? null,
     },
     gemini: {
       apiKeyFile: geminiKeyFile,
@@ -134,6 +143,11 @@ export function loadConfig(root = process.cwd()): Config {
       mode: mode as GeminiApiMode,
       projectId: str('GEMINI_PROJECT_ID', ''),
       location: str('GEMINI_LOCATION', 'global'),
+      baseUrl: str('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com').replace(/\/$/, ''),
+      vertexBaseUrl: str('GEMINI_VERTEX_BASE_URL', 'https://aiplatform.googleapis.com').replace(
+        /\/$/,
+        '',
+      ),
       temperature: num('GEMINI_TEMPERATURE', 0.2),
       maxOutputTokens: num('GEMINI_MAX_OUTPUT_TOKENS', 8192),
       timeoutMs: num('GEMINI_TIMEOUT_MS', 300_000),

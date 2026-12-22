@@ -114,7 +114,8 @@ The systemd user unit lives at `deploy/voicerecord-stt.service` (see README for 
 - The Gemini API key belongs to GCP project `678608930295`; the host is in Hong Kong, so
   `generativelanguage.googleapis.com` answers `User location is not supported for the API use.`
   Vertex AI (`aiplatform.googleapis.com`) works from HK **once billing is enabled** on that project.
-  Both backends are implemented and selected with `GEMINI_API_MODE`; `HTTPS_PROXY` is honoured for both.
+  Both backends are implemented and selected with `GEMINI_API_MODE`; `GEMINI_PROXY` (HTTP proxy or
+  SOCKS5 tunnel, e.g. `socks5://user:pass@host:1080`) is honoured for the Gemini calls.
 
 ## 8. Acceptance criteria
 

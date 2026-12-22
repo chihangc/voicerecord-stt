@@ -50,6 +50,7 @@ npm run check           # print resolved config (secrets masked)
 | `src/watcher.ts` | chokidar watcher with a sequential processing queue |
 | `src/state.ts` | `.state/processed.json` bookkeeping |
 | `src/http.ts` | fetch wrapper with timeout, retry, optional proxy |
+| `src/proxy.ts` | Proxy URL parsing + undici dispatchers (HTTP / SOCKS5) |
 | `profiles/<name>/` | Per-profile prompt + output folders |
 | `test/` | vitest unit tests |
 | `deploy/` | systemd user unit |
@@ -94,8 +95,8 @@ This repository follows a spec-driven workflow (see `SPEC.md`):
 ## Environment gotchas
 
 - The Gemini AI Studio endpoint is **geo-blocked in Hong Kong** → `User location is not supported for
-  the API use.` Use `GEMINI_API_MODE=vertex` (needs billing on GCP project `678608930295`) or set
-  `HTTPS_PROXY`.
+  the API use.` Use `GEMINI_PROXY=socks5://host:port` (SOCKS5 tunnel, remote DNS), or
+  `GEMINI_API_MODE=vertex` (needs billing on GCP project `678608930295`), or `HTTPS_PROXY`.
 - ElevenLabs Scribe models: `scribe_v3` (current), `scribe_v2`, `scribe_v1`; `multilingual_v2` is
   retired. Diarization requires `diarize=true`; `diarization_threshold` may only be sent when
   `num_speakers` is not set.

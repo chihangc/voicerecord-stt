@@ -1,4 +1,4 @@
-import { ProxyAgent } from 'undici';
+import { createDispatcher, type ProxyDispatcher } from './proxy.js';
 
 export interface HttpOptions {
   /** Number of *additional* attempts after the first one. */
@@ -13,16 +13,9 @@ export interface HttpOptions {
 
 const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
 
-const agentCache = new Map<string, ProxyAgent>();
-
-function getDispatcher(proxyUrl?: string | null): ProxyAgent | undefined {
+function getDispatcher(proxyUrl?: string | null): ProxyDispatcher | undefined {
   if (!proxyUrl) return undefined;
-  let agent = agentCache.get(proxyUrl);
-  if (!agent) {
-    agent = new ProxyAgent(proxyUrl);
-    agentCache.set(proxyUrl, agent);
-  }
-  return agent;
+  return createDispatcher(proxyUrl);
 }
 
 export const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));

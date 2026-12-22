@@ -78,6 +78,7 @@ export async function transcribe(
     {
       retries: stt.maxRetries,
       timeoutMs: stt.timeoutMs,
+      proxyUrl: stt.proxyUrl,
       fetchImpl: overrides.fetchImpl,
       onRetry: (attempt, error) => {
         console.warn(`[elevenlabs] retry ${attempt} after: ${error}`);

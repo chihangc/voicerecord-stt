@@ -61,7 +61,9 @@ All settings live in `.env` (see `.env.example` for the full list). The most imp
 | `STT_INFER_SPEAKER_NAMES` | `true` | Let ElevenLabs infer speaker names from the conversation |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Summarisation model |
 | `GEMINI_API_MODE` | `ai-studio` | `ai-studio` or `vertex` |
-| `HTTPS_PROXY` | *(empty)* | Optional outbound proxy for the Gemini calls |
+| `GEMINI_PROXY` | *(empty)* | Outbound proxy for Gemini: `socks5://`, `socks5h://`, `http://`, `https://` |
+| `ELEVENLABS_PROXY` | *(empty)* | Optional proxy for the ElevenLabs calls |
+| `HTTPS_PROXY` | *(empty)* | Fallback proxy when `GEMINI_PROXY` is not set |
 
 ## Profiles
 
@@ -93,6 +95,35 @@ the directory names in `profiles/`. A recording without a matching profile is sk
 **Output names:** the incoming file name without its audio extension — `charlie-20261215.m4a`
 becomes `charlie-20261215.md` in both output folders.
 
+## Running Gemini through a proxy
+
+The Google AI Studio endpoint (`generativelanguage.googleapis.com`) is not reachable from Hong Kong.
+A SOCKS5 server running in the cloud solves this without changing anything else:
+
+```bash
+# .env
+GEMINI_PROXY=socks5://user:password@my-cloud-host:1080
+```
+
+Supported schemes: `socks5://`, `socks5h://` (alias — the target hostname is resolved by the
+proxy, not locally), `http://` and `https://` (HTTP `CONNECT` proxy). Credentials in the URL are
+supported for both SOCKS5 (`username`/`password` method) and HTTP proxies.
+
+Verify the tunnel before running the daemon:
+
+```bash
+npm run probe     # sends a one-word request to Gemini through the proxy
+npm run check     # shows the configured proxies (credentials stripped)
+```
+
+Notes:
+
+- The proxy host:port must be reachable from this machine and allow outbound TCP.
+- Only the Gemini calls use the proxy by default; ElevenLabs stays direct unless
+  `ELEVENLABS_PROXY` is set (uploading a 75 MB recording through a tunnel is slow).
+- `GEMINI_API_MODE=vertex` still works through the proxy and additionally needs billing enabled on
+  the GCP project.
+
 ## Usage
 
 ```bash
@@ -100,6 +131,7 @@ npm run dev -- daemon       # watch INPUT_DIR (source, via tsx)
 npm start                   # watch INPUT_DIR (compiled, dist/)
 npm run process -- <path>   # one-shot: a single recording or a folder of recordings
 npm run check               # print the resolved configuration (keys are masked)
+npm run probe               # send a tiny Gemini request (checks proxy access)
 npm test                    # unit tests
 npm run typecheck           # tsc --noEmit
 npm run build               # compile to dist/

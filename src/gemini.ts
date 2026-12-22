@@ -37,11 +37,11 @@ export function geminiEndpoint(config: Config, model: string): { url: string; he
     const project = encodeURIComponent(config.gemini.projectId);
     const location = encodeURIComponent(config.gemini.location);
     return {
-      url: `https://aiplatform.googleapis.com/v1/projects/${project}/locations/${location}/publishers/google/models/${model}:generateContent`,
+      url: `${config.gemini.vertexBaseUrl}/v1/projects/${project}/locations/${location}/publishers/google/models/${model}:generateContent`,
       headers: { 'x-goog-api-key': config.gemini.apiKey },
     };
   }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+  const url = `${config.gemini.baseUrl}/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
     config.gemini.apiKey,
   )}`;
   return { url, headers: { 'Content-Type': 'application/json' } };

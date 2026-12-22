@@ -31,6 +31,8 @@ export function makeConfig(overrides: Partial<Config> = {}): Config {
       mode: 'ai-studio',
       projectId: '678608930295',
       location: 'global',
+      baseUrl: 'https://generativelanguage.googleapis.com',
+      vertexBaseUrl: 'https://aiplatform.googleapis.com',
       temperature: 0.2,
       maxOutputTokens: 8192,
       timeoutMs: 1000,

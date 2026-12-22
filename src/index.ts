@@ -8,6 +8,8 @@ import { loadState, saveState } from './state.js';
 import { hasExtension, processFile } from './pipeline.js';
 import { startWatcher } from './watcher.js';
 import { maskSecret } from './secrets.js';
+import { describeProxy } from './proxy.js';
+import { summarize } from './gemini.js';
 
 const VERSION = '0.1.0';
 
@@ -18,6 +20,7 @@ Usage:
   voicerecord-stt daemon            Watch INPUT_DIR and process new recordings (default)
   voicerecord-stt process <path>     Process a single recording or a directory of recordings
   voicerecord-stt check              Validate configuration and print a summary
+  voicerecord-stt probe              Send a tiny test request to Gemini (checks proxy access)
   voicerecord-stt version            Print the version
 `;
 }
@@ -69,7 +72,21 @@ async function main(): Promise<number> {
     console.log(`elevenlabs key   : ${maskSecret(config.stt.apiKey)}`);
     console.log(`gemini model     : ${config.gemini.model} (mode=${config.gemini.mode})`);
     console.log(`gemini key       : ${maskSecret(config.gemini.apiKey)}`);
+    console.log(`gemini proxy     : ${describeProxy(config.gemini.proxyUrl)}`);
+    console.log(`elevenlabs proxy : ${describeProxy(config.stt.proxyUrl)}`);
     return 0;
+  }
+
+  if (command === 'probe') {
+    console.log(`gemini proxy     : ${describeProxy(config.gemini.proxyUrl)}`);
+    try {
+      const output = await summarize('Reply with the single word: OK', config);
+      console.log(`Gemini reachable: ${output.slice(0, 200)}`);
+      return 0;
+    } catch (error) {
+      console.error(`Gemini probe failed: ${(error as Error).message}`);
+      return 1;
+    }
   }
 
   if (command === 'process') {
