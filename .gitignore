@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# secrets — never commit
+.secret/
+.env
+.env.local
+
+# local test material
+.test-recording/
+
+# runtime state & logs
+.state/
+*.log
+logs/
+
+# local outputs produced during development
+output/
+input/
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,27 @@
+## Instructions
+
+This is a 1-on-1 meeting transcript between me and my direct report. We discussed what was happened, the feeling, lesson leant and experience sharing in order to assist and growth together. Please
+1. Read the full transcript
+2. Identify the meeting date, duration, and attendees from context clues or headers
+3. Generate a structured summary with these exact sections using English:
+
+### Output Format
+
+Meeting: [title or topic]
+Date: [date]
+Attendees: [list]
+
+#### Discussion Summary
+- [3-5 bullet points covering the key discussion threads and outcome]
+
+### Discussion Details
+- What have been discussed in bullet point
+
+#### Open Questions
+- [Items that were raised but not resolved, with who owns following up]
+
+#### Lesson Learnt
+- [Items that were raised which is an experience sharing and be an improvement for future. ]
+
+## Transcript
+

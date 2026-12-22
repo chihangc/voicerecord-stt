@@ -1,0 +1,20 @@
+[Unit]
+Description=voicerecord-stt — transcribe and summarise meeting recordings
+Documentation=https://github.com/chihangc/voicerecord-stt
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/workspace/voicerecord-stt
+ExecStart=/usr/bin/env node --enable-source-maps dist/index.js daemon
+EnvironmentFile=-%h/workspace/voicerecord-stt/.env
+Environment=NODE_ENV=production
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=voicerecord-stt
+
+[Install]
+WantedBy=default.target
