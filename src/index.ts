@@ -5,7 +5,7 @@ import { loadProjectEnv } from './env.js';
 import { loadConfig, ConfigError } from './config.js';
 import { log, setLogLevel } from './logger.js';
 import { loadState, saveState } from './state.js';
-import { hasExtension, processFile } from './pipeline.js';
+import { hasExtension, processFile, summarizeTranscriptFile } from './pipeline.js';
 import { startWatcher } from './watcher.js';
 import { maskSecret } from './secrets.js';
 import { describeProxy } from './proxy.js';
@@ -19,6 +19,7 @@ function usage(): string {
 Usage:
   voicerecord-stt daemon            Watch INPUT_DIR and process new recordings (default)
   voicerecord-stt process <path>     Process a single recording or a directory of recordings
+  voicerecord-stt summarize <md>     Summarise an existing transcript (no re-transcription)
   voicerecord-stt check              Validate configuration and print a summary
   voicerecord-stt probe              Send a tiny test request to Gemini (checks proxy access)
   voicerecord-stt version            Print the version
@@ -85,6 +86,27 @@ async function main(): Promise<number> {
       return 0;
     } catch (error) {
       console.error(`Gemini probe failed: ${(error as Error).message}`);
+      return 1;
+    }
+  }
+
+  if (command === 'summarize') {
+    const target = args[0];
+    if (!target) {
+      console.error('summarize requires the path of a transcript markdown file');
+      return 2;
+    }
+    const force = args.includes('--force');
+    try {
+      const outcome = await summarizeTranscriptFile(resolve(target), config, { force });
+      console.log(
+        outcome.status === 'processed'
+          ? `Summary written: ${outcome.summaryPath}`
+          : `Skipped: ${outcome.reason}`,
+      );
+      return outcome.status === 'processed' ? 0 : 0;
+    } catch (error) {
+      console.error(`Failed to summarise: ${(error as Error).message}`);
       return 1;
     }
   }

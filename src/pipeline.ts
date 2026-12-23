@@ -1,4 +1,5 @@
 import { mkdir, rename, stat, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { basename, dirname, extname, join } from 'node:path';
 import { log } from './logger.js';
 import { probeDuration } from './media.js';
@@ -13,7 +14,6 @@ export type ProcessOutcome =
   | { status: 'processed'; transcriptPath: string; summaryPath: string }
   | { status: 'skipped'; reason: string }
   | { status: 'failed'; reason: string };
-
 /** Write a file atomically: temp file first, then rename. */
 export async function writeAtomic(filePath: string, content: string): Promise<void> {
   await mkdir(dirname(filePath), { recursive: true });
@@ -33,6 +33,41 @@ export function outputPaths(profile: Profile, filePath: string): { transcriptPat
     transcriptPath: join(profile.sttOutputDir, `${base}.md`),
     summaryPath: join(profile.summaryOutputDir, `${base}.md`),
   };
+}
+
+/**
+ * Summarise an existing transcript file (no re-transcription).
+ * Used to (re)generate a summary without paying for the STT call again.
+ */
+export async function summarizeTranscriptFile(
+  transcriptPath: string,
+  config: Config,
+  options: { force?: boolean } = {},
+): Promise<ProcessOutcome> {
+  const profile = findProfileForFile(transcriptPath, config.profilesDir);
+  if (!profile) {
+    log.warn('No profile matches this transcript — skipping', { file: basename(transcriptPath) });
+    return { status: 'skipped', reason: 'no matching profile' };
+  }
+
+  const base = outputBaseName(transcriptPath);
+  const summaryPath = join(profile.summaryOutputDir, `${base}.md`);
+
+  if (!options.force) {
+    const existing = await stat(summaryPath).catch(() => null);
+    if (existing) {
+      log.info('Summary already exists — skipping', { file: base, summary: summaryPath });
+      return { status: 'skipped', reason: 'summary already exists' };
+    }
+  }
+
+  const transcript = await readFile(transcriptPath, 'utf8');
+  const geminiInput = `${profile.prompt}\n\n${transcript.trim()}\n`;
+  const summary = await summarize(geminiInput, config, { model: profile.overrides.geminiModel });
+  await writeAtomic(summaryPath, `${summary.trim()}\n`);
+  log.info('Summary written', { path: summaryPath });
+
+  return { status: 'processed', transcriptPath, summaryPath };
 }
 
 /**

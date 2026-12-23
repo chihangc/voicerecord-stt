@@ -17,7 +17,7 @@ vi.mock('../src/media.js', () => ({
   probeDuration: (...args: unknown[]) => probeDurationMock(...args),
 }));
 
-const { processFile, outputPaths, hasExtension, writeAtomic } = await import('../src/pipeline.js');
+const { processFile, outputPaths, hasExtension, writeAtomic, summarizeTranscriptFile } = await import('../src/pipeline.js');
 const { loadProfile } = await import('../src/profile.js');
 const { emptyState } = await import('../src/state.js');
 const { makeConfig } = await import('./helpers.js');
@@ -149,5 +149,37 @@ describe('processFile', () => {
     );
     expect(outcome.status).toBe('skipped');
     expect(transcribeMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('summarizeTranscriptFile', () => {
+  it('summarises an existing transcript without transcribing again', async () => {
+    const transcriptPath = join(fixture.sttDir, 'charlie-20261215.md');
+    writeFileSync(transcriptPath, '# Transcript — charlie-20261215\n\n[00:00:00] **Speaker 1**: hello\n');
+
+    const outcome = await summarizeTranscriptFile(transcriptPath, fixture.config);
+
+    expect(outcome.status).toBe('processed');
+    expect(transcribeMock).not.toHaveBeenCalled();
+    const summary = readFileSync(join(fixture.summaryDir, 'charlie-20261215.md'), 'utf8');
+    expect(summary).toBe('# Summary\nIt went well.\n');
+
+    const geminiInput = summarizeMock.mock.calls[0]?.[0] as string;
+    expect(geminiInput.startsWith('Summarize the meeting.')).toBe(true);
+    expect(geminiInput).toContain('**Speaker 1**');
+  });
+
+  it('does not overwrite an existing summary unless forced', async () => {
+    const transcriptPath = join(fixture.sttDir, 'charlie-20261215.md');
+    writeFileSync(transcriptPath, 'transcript');
+    writeFileSync(join(fixture.summaryDir, 'charlie-20261215.md'), 'old summary');
+
+    const skipped = await summarizeTranscriptFile(transcriptPath, fixture.config);
+    expect(skipped.status).toBe('skipped');
+    expect(summarizeMock).not.toHaveBeenCalled();
+
+    const forced = await summarizeTranscriptFile(transcriptPath, fixture.config, { force: true });
+    expect(forced.status).toBe('processed');
+    expect(summarizeMock).toHaveBeenCalled();
   });
 });

@@ -151,6 +151,7 @@ Notes:
 npm run dev -- daemon       # watch INPUT_DIR (source, via tsx)
 npm start                   # watch INPUT_DIR (compiled, dist/)
 npm run process -- <path>   # one-shot: a single recording or a folder of recordings
+npm run summarize -- <md>   # summarise an existing transcript (no re-transcription)
 npm run check               # print the resolved configuration (keys are masked)
 npm run probe               # send a tiny Gemini request (checks proxy access)
 npm test                    # unit tests
@@ -160,6 +161,13 @@ npm run build               # compile to dist/
 
 The daemon backfills existing files on startup and skips any recording whose summary already exists,
 so restarting is safe and never re-bills a recording.
+
+To (re)generate a summary from a transcript that already exists — without paying for the
+transcription again:
+
+```bash
+npm run summarize -- /path/to/transcript/charlie-20261215.md   # add -- --force to overwrite
+```
 
 ## systemd (user service)
 

@@ -79,10 +79,8 @@ fails with a clear message.
 ## T11 — End-to-end validation
 - [x] `charlie.m4a` (38:50) transcribed with diarization via ElevenLabs
 - [x] Transcript written to `/tmp/charlie-stt/charlie.md`
-- [ ] Gemini summary written to `/tmp/charlie-summary/charlie.md` — **blocked**: the Google AI Studio
-      endpoint is geo-blocked in HK and the Vertex project `678608930295` still has billing disabled.
-      Unblock by enabling billing on that project (`GEMINI_API_MODE=vertex`) or by setting
-      `HTTPS_PROXY`.
+- [x] Gemini summary written to `/tmp/charlie-summary/charlie.md` through the SOCKS5 proxy
+      (the geo-block is bypassed; summary follows the profile prompt format)
 
 ## T12 — Git
 - [x] `git init`, remote `origin` → `chihangc/voicerecord-stt`, branch `main`
@@ -99,4 +97,10 @@ fails with a clear message.
       fake SOCKS5 server
 - [x] SOCKS5 username/password authentication verified against the fake server, including a
       password containing `!` (raw and percent-encoded)
-- [ ] Live verification against the user's cloud SOCKS5 server (waiting for host:port)
+- [x] Live verification against the user's cloud SOCKS5 server (`socks5://…@52.32.22.8:1080`) —
+      `npm run probe` returns "Gemini reachable: OK"
+
+## T14 — Re-summarise without re-transcribing
+- [x] `npm run summarize -- <transcript.md>` reuses an existing transcript and only calls Gemini
+- [x] `--force` overwrites an existing summary
+- [x] Tests cover both paths
