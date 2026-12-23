@@ -28,6 +28,7 @@ export function makeConfig(overrides: Partial<Config> = {}): Config {
       apiKeyFile: '/tmp/gemini.secret',
       apiKey: 'test-gemini-key',
       model: 'gemini-3.8-flash',
+      fallbackModels: [],
       mode: 'ai-studio',
       projectId: '678608930295',
       location: 'global',

@@ -81,6 +81,8 @@ The systemd user unit lives at `deploy/voicerecord-stt.service` (see README for 
 ### F7 — Summarisation (Gemini)
 - Request body = `prompt.txt` content + blank line + rendered transcript (transcript appended below the prompt).
 - Model `gemini-3.8-flash` (env). Backend `ai-studio` (default) or `vertex`.
+- Model fallback: when the primary model returns 503/404 the models in `GEMINI_FALLBACK_MODELS`
+  are tried in order; permanent errors (e.g. 400 geo-block) are never masked by a fallback.
 - Retries with backoff on 429/5xx.
 
 ### F8 — Writing outputs

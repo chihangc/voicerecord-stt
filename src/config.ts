@@ -33,6 +33,7 @@ export interface Config {
     apiKeyFile: string;
     apiKey: string;
     model: string;
+    fallbackModels: string[];
     mode: GeminiApiMode;
     projectId: string;
     location: string;
@@ -90,6 +91,16 @@ function list(name: string, fallback: string[]): string[] {
     .filter(Boolean);
 }
 
+/** Comma separated list, case preserved (model names are case sensitive). */
+function stringList(name: string, fallback: string[]): string[] {
+  const raw = env(name);
+  if (raw === undefined) return fallback;
+  return raw
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 export function loadConfig(root = process.cwd()): Config {
   const resolvePath = (p: string) => (p.startsWith('/') ? p : resolve(root, p));
 
@@ -140,6 +151,7 @@ export function loadConfig(root = process.cwd()): Config {
       apiKeyFile: geminiKeyFile,
       apiKey: readSecretFile(geminiKeyFile),
       model: str('GEMINI_MODEL', 'gemini-3.8-flash'),
+      fallbackModels: stringList('GEMINI_FALLBACK_MODELS', []),
       mode: mode as GeminiApiMode,
       projectId: str('GEMINI_PROJECT_ID', ''),
       location: str('GEMINI_LOCATION', 'global'),

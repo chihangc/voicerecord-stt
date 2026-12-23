@@ -102,3 +102,4 @@ This repository follows a spec-driven workflow (see `SPEC.md`):
   `num_speakers` is not set.
 - The ElevenLabs key lacks the `models_read` scope, so `GET /v1/models` returns 403 — this is
   expected and harmless for transcription.
+- `gemini-3.8-flash` intermittently returns `503 high demand`; `GEMINI_FALLBACK_MODELS` handles it.

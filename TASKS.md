@@ -104,3 +104,10 @@ fails with a clear message.
 - [x] `npm run summarize -- <transcript.md>` reuses an existing transcript and only calls Gemini
 - [x] `--force` overwrites an existing summary
 - [x] Tests cover both paths
+
+## T15 — Gemini model fallback
+- [x] `GEMINI_FALLBACK_MODELS`: models tried in order when the primary returns 503/404
+      (observed live: `gemini-3.8-flash` returning "503 high demand")
+- [x] Permanent errors (400 geo-block) are never masked by a fallback
+- [x] `HttpError` from the retry layer is converted to `SummaryError` so the status survives
+- [x] Tests cover the fallback and the no-fallback-on-400 paths

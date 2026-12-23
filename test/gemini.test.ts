@@ -65,3 +65,47 @@ describe('summarize', () => {
     await expect(summarize('x', makeConfig(), { fetchImpl })).rejects.toThrow(/empty response/);
   });
 });
+
+describe('model fallback', () => {
+  it('falls back to the next model when the primary one is unavailable (503)', async () => {
+    const seen: string[] = [];
+    const fetchImpl = vi.fn(async (url: string) => {
+      seen.push(url);
+      if (url.includes('gemini-3.8-flash')) {
+        return new Response(JSON.stringify({ error: { message: 'high demand' } }), { status: 503 });
+      }
+      return new Response(
+        JSON.stringify({ candidates: [{ content: { parts: [{ text: 'fallback summary' }] } }] }),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+
+    const config = makeConfig();
+    config.gemini.fallbackModels = ['gemini-3.5-flash-lite'];
+
+    const summary = await summarize('prompt', config, { fetchImpl });
+    expect(summary).toBe('fallback summary');
+    // The primary model is retried first, then the fallback model serves the request.
+    expect(seen[0]).toContain('gemini-3.8-flash');
+    expect(seen.some((url) => url.includes('gemini-3.5-flash-lite'))).toBe(true);
+    expect(seen[seen.length - 1]).toContain('gemini-3.5-flash-lite');
+  });
+
+  it('does not fall back on a permanent error (400)', async () => {
+    let calls = 0;
+    const fetchImpl = vi.fn(async () => {
+      calls += 1;
+      return new Response(JSON.stringify({ error: { message: 'User location is not supported.' } }), {
+        status: 400,
+      });
+    }) as unknown as typeof fetch;
+
+    const config = makeConfig();
+    config.gemini.fallbackModels = ['gemini-3.5-flash-lite'];
+
+    await expect(summarize('prompt', config, { fetchImpl })).rejects.toThrow(
+      /User location is not supported/,
+    );
+    expect(calls).toBe(1);
+  });
+});

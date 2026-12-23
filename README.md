@@ -60,6 +60,7 @@ All settings live in `.env` (see `.env.example` for the full list). The most imp
 | `STT_NUM_SPEAKERS` | *(empty)* | Max speakers (1–32); empty = automatic |
 | `STT_INFER_SPEAKER_NAMES` | `true` | Let ElevenLabs infer speaker names from the conversation |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Summarisation model |
+| `GEMINI_FALLBACK_MODELS` | *(empty)* | Models tried in order when the main one returns 503/404 (e.g. `gemini-3.5-flash-lite`) |
 | `GEMINI_API_MODE` | `ai-studio` | `ai-studio` or `vertex` |
 | `GEMINI_PROXY` | *(empty)* | Outbound proxy for Gemini: `socks5://`, `socks5h://`, `http://`, `https://` |
 | `ELEVENLABS_PROXY` | *(empty)* | Optional proxy for the ElevenLabs calls |
@@ -144,6 +145,9 @@ Notes:
   `ELEVENLABS_PROXY` is set (uploading a 75 MB recording through a tunnel is slow).
 - `GEMINI_API_MODE=vertex` still works through the proxy and additionally needs billing enabled on
   the GCP project.
+- If the configured model is overloaded (`503 high demand`), the models listed in
+  `GEMINI_FALLBACK_MODELS` are tried automatically — the pipeline does not fail because of a
+  temporarily busy model.
 
 ## Usage
 

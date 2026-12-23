@@ -1,0 +1,4 @@
+   npm run build
+   cp deploy/voicerecord-stt.service ~/.config/systemd/user/
+   systemctl --user daemon-reload && systemctl --user enable --now voicerecord-stt
+   journalctl --user -u voicerecord-stt -f
