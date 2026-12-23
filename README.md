@@ -109,6 +109,27 @@ Supported schemes: `socks5://`, `socks5h://` (alias — the target hostname is r
 proxy, not locally), `http://` and `https://` (HTTP `CONNECT` proxy). Credentials in the URL are
 supported for both SOCKS5 (`username`/`password` method) and HTTP proxies.
 
+### Passwords with special characters
+
+An exclamation mark (and any other special character) in the password works in all three places,
+but quote it in the shell — an unquoted `!` triggers bash history expansion:
+
+```bash
+# interactive shell — single quotes are required
+export GEMINI_PROXY='socks5://user:pa!ss@my-cloud-host:1080'
+
+# .env file — no quoting needed, `!` is not special there
+GEMINI_PROXY=socks5://user:pa!ss@my-cloud-host:1080
+
+# systemd EnvironmentFile — no quoting needed either
+```
+
+Alternatively percent-encode the character (`!` → `%21`); both forms are decoded identically:
+
+```bash
+GEMINI_PROXY=socks5://user:pa%21ss@my-cloud-host:1080
+```
+
 Verify the tunnel before running the daemon:
 
 ```bash

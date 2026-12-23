@@ -21,6 +21,16 @@ describe('parseProxyUrl', () => {
     expect(parseProxyUrl('socks5h://proxy.example.com:1080').scheme).toBe('socks5');
   });
 
+  it('keeps an exclamation mark in the password as-is', () => {
+    const parsed = parseProxyUrl('socks5://user:pa!ss-word@proxy.example.com:1080');
+    expect(parsed.password).toBe('pa!ss-word');
+  });
+
+  it('decodes a percent-encoded exclamation mark', () => {
+    const parsed = parseProxyUrl('socks5://user:pa%21ss-word@proxy.example.com:1080');
+    expect(parsed.password).toBe('pa!ss-word');
+  });
+
   it('parses http proxies', () => {
     const parsed = parseProxyUrl('http://proxy.example.com:3128');
     expect(parsed.scheme).toBe('http');

@@ -97,4 +97,6 @@ fails with a clear message.
 - [x] `npm run probe` — one-word Gemini request to verify the tunnel
 - [x] Tests: proxy parsing, dispatcher selection, and an end-to-end request through a local
       fake SOCKS5 server
+- [x] SOCKS5 username/password authentication verified against the fake server, including a
+      password containing `!` (raw and percent-encoded)
 - [ ] Live verification against the user's cloud SOCKS5 server (waiting for host:port)
